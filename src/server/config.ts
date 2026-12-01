@@ -1,5 +1,6 @@
 import { randomBytes } from "node:crypto";
 import { mkdirSync } from "node:fs";
+import { availableParallelism } from "node:os";
 import path from "node:path";
 
 const root = process.cwd();
@@ -27,7 +28,8 @@ export const config = {
   internalUrl: `http://127.0.0.1:${port}`,
   channel: process.env.CHANNEL_NAME ?? "@infobot",
   bundleDir: path.resolve(process.env.BUNDLE_DIR ?? path.join(root, "build", "bundle")),
-  renderConcurrency: Number(process.env.RENDER_CONCURRENCY ?? 1),
+  // Remotion zavrne več niti, kot jih vidi sistem (omejitev cpus v Dockerju).
+  renderConcurrency: Math.max(1, Math.min(Number(process.env.RENDER_CONCURRENCY ?? 1) || 1, availableParallelism())),
   defaultVoice: process.env.VOICE ?? "am_michael",
 };
 

@@ -13,7 +13,7 @@ services:
       PUBLIC_URL: https://infobot.2-28-52-70.sslip.io
       ACCESS_TOKEN: ${ACCESS_TOKEN:?nastavi ACCESS_TOKEN v .env}
       CHANNEL_NAME: ${CHANNEL_NAME:-@infobot}
-      RENDER_CONCURRENCY: ${RENDER_CONCURRENCY:-2}
+      RENDER_CONCURRENCY: ${RENDER_CONCURRENCY:-1}
     volumes:
       - data:/data
     expose:
