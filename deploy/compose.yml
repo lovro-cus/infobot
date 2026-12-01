@@ -1,0 +1,39 @@
+# Infobot — https://infobot.2-28-52-70.sslip.io
+#
+# Kopija te datoteke živi na strežniku v /srv/infobot/compose.yml in je push ne
+# more spremeniti: iz repa se vzame le izvorna koda (./code) za gradnjo slike.
+name: infobot
+
+services:
+  app:
+    build: ./code
+    restart: unless-stopped
+    environment:
+      TZ: Europe/Ljubljana
+      PUBLIC_URL: https://infobot.2-28-52-70.sslip.io
+      ACCESS_TOKEN: ${ACCESS_TOKEN:?nastavi ACCESS_TOKEN v .env}
+      CHANNEL_NAME: ${CHANNEL_NAME:-@infobot}
+      RENDER_CONCURRENCY: ${RENDER_CONCURRENCY:-2}
+    volumes:
+      - data:/data
+    expose:
+      - "3000"
+    networks:
+      faks:
+        aliases:
+          - infobot-app
+    mem_limit: 1600m
+    cpus: 1.5
+    shm_size: 256m
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+
+networks:
+  faks:
+    name: borvane_faks
+    external: true
+
+volumes:
+  data:
