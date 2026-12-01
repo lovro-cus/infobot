@@ -27,9 +27,15 @@ jobs:
         run: |
           install -m 700 -d ~/.ssh
           # Odstrani CR znake (kopiranje v Windows) in prazne vrstice okoli ključa.
-          printf '%s\n' "$DEPLOY_KEY" | tr -d '\r' | sed '/^[[:space:]]*$/d' > ~/.ssh/deploy_key
+          # Ključ je lahko v obliki PEM ali kot ena vrstica base64.
+          if printf '%s' "$DEPLOY_KEY" | grep -q "BEGIN OPENSSH PRIVATE KEY"; then
+            printf '%s\n' "$DEPLOY_KEY" | tr -d '\r' | sed '/^[[:space:]]*$/d' > ~/.ssh/deploy_key
+          else
+            printf '%s' "$DEPLOY_KEY" | tr -d ' \r\n\t' | base64 -d > ~/.ssh/deploy_key
+          fi
+          chmod 600 ~/.ssh/deploy_key
           if ! ssh-keygen -y -f ~/.ssh/deploy_key >/dev/null; then
-            echo "Secret DEPLOY_KEY ni veljaven zasebni ključ (prvi znaki: $(head -c 15 ~/.ssh/deploy_key))."; exit 1
+            echo "Secret DEPLOY_KEY ni veljaven zasebni ključ — prilepi ga znova (glej README)."; exit 1
           fi
           chmod 600 ~/.ssh/deploy_key
           echo "2.28.52.70 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBRHhbzlx4O4Z8g4TgnhtedHTBrrbUc/A4BI+kGS65iz" > ~/.ssh/known_hosts
