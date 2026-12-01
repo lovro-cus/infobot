@@ -1,7 +1,7 @@
 # Ob vsakem pushu na main se aplikacija znova zgradi in namesti na
 # https://infobot.2-28-52-70.sslip.io. Ročno: zavihek Actions → Namestitev → Run workflow.
 #
-# Ključ DEPLOY_KEY (Settings → Secrets and variables → Actions) na strežniku sme
+# Ključ DEPLOY_SSH_KEY (Settings → Secrets and variables → Actions) na strežniku sme
 # samo eno: pognati /srv/infobot/deploy.sh. Če gradnja ne uspe, teče naprej prejšnja različica.
 name: Namestitev
 
@@ -23,7 +23,7 @@ jobs:
 
       - name: Pošlji kodo na strežnik in zgradi
         env:
-          DEPLOY_KEY: ${{ secrets.DEPLOY_KEY }}
+          DEPLOY_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
         run: |
           install -m 700 -d ~/.ssh
           # Odstrani CR znake (kopiranje v Windows) in prazne vrstice okoli ključa.
@@ -35,7 +35,7 @@ jobs:
           fi
           chmod 600 ~/.ssh/deploy_key
           if ! ssh-keygen -y -f ~/.ssh/deploy_key >/dev/null; then
-            echo "Secret DEPLOY_KEY ni veljaven zasebni ključ — prilepi ga znova (glej README)."; exit 1
+            echo "Secret DEPLOY_SSH_KEY ni veljaven zasebni ključ — prilepi ga znova (glej README)."; exit 1
           fi
           chmod 600 ~/.ssh/deploy_key
           echo "2.28.52.70 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBRHhbzlx4O4Z8g4TgnhtedHTBrrbUc/A4BI+kGS65iz" > ~/.ssh/known_hosts
