@@ -9,7 +9,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 WORKDIR /app
 COPY package.json package-lock.json ./
-RUN npm ci --omit=dev && npm cache clean --force
+# CUDA različica ONNX ni potrebna (render teče na CPU).
+RUN npm ci --omit=dev --onnxruntime-node-install-cuda=skip && npm cache clean --force
 
 COPY . .
 RUN npx remotion browser ensure \
